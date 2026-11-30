@@ -39,6 +39,10 @@ def test_predict_get(client):
         assert 'ground_truth' in data
         assert isinstance(data['probabilities'], list)
         assert len(data['probabilities']) == 10
+        assert 'top_3' in data
+        assert len(data['top_3']) == 3
+        assert 'latency_ms' in data
+        assert data['latency_ms'] >= 0
 
 def test_predict_post_no_image(client):
     response = client.post('/predict', data={})

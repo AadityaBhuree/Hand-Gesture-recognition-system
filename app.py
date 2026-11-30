@@ -26,13 +26,17 @@ SAMPLE_LABEL = None
 def get_sample_image():
     global SAMPLE_IMG, SAMPLE_LABEL
     if SAMPLE_IMG is None:
-        try:
-            from keras.datasets import mnist  # pyright: ignore[reportMissingImports] # type: ignore
-            (_, _), (x_test, y_test) = mnist.load_data()
-            SAMPLE_IMG = x_test[0]
-            SAMPLE_LABEL = int(y_test[0])
-        except Exception as e:
-            print(f"Failed to load MNIST sample from keras.datasets: {e}")
+        mnist_cache = os.path.expanduser("~/.keras/datasets/mnist.npz")
+        if os.path.exists(mnist_cache):
+            try:
+                from keras.datasets import mnist  # pyright: ignore[reportMissingImports] # type: ignore
+                (_, _), (x_test, y_test) = mnist.load_data()
+                SAMPLE_IMG = x_test[0]
+                SAMPLE_LABEL = int(y_test[0])
+            except Exception as e:
+                print(f"Failed to load MNIST sample from keras.datasets: {e}")
+
+        if SAMPLE_IMG is None:
             # Fallback to an offline synthetic 28x28 sample digit (e.g. digit 7)
             import numpy as np
             synthetic = np.zeros((28, 28), dtype=np.uint8)

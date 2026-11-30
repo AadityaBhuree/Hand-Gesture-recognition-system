@@ -1,4 +1,5 @@
 import os
+import time
 import numpy as np
 from PIL import Image
 
@@ -45,13 +46,21 @@ class DigitRecognizerService:
         """Runs inference on the provided image and returns the prediction."""
         if self.model is None:
             raise RuntimeError("Model is not loaded.")
-            
+
+        start_t = time.perf_counter()
         x = self.preprocess_image(img)
         preds = self.model.predict(x)
         label = int(np.argmax(preds, axis=1)[0])
         probs = preds[0].tolist()
-        
+
+        top_indices = np.argsort(preds[0])[::-1][:3]
+        top_3 = [{"digit": int(i), "confidence": round(float(preds[0][i]), 4)} for i in top_indices]
+        latency_ms = round((time.perf_counter() - start_t) * 1000, 2)
+
         return {
             'predicted': label,
-            'probabilities': probs
+            'confidence': round(float(probs[label]), 4),
+            'top_3': top_3,
+            'probabilities': probs,
+            'latency_ms': latency_ms,
         }
