@@ -4,7 +4,10 @@ import numpy as np
 from PIL import Image
 
 class DigitRecognizerService:
-    def __init__(self, model_path='models/best_model.h5'):
+    def __init__(self, model_path=None):
+        if model_path is None:
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            model_path = os.path.join(base_dir, 'models', 'best_model.h5')
         self.model = None
         self.model_path = model_path
         self._load_model()
