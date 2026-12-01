@@ -85,12 +85,19 @@ def predict():
             return jsonify({
                 'predicted': result['predicted'],
                 'ground_truth': label,
-                'probabilities': result['probabilities']
+                'confidence': result.get('confidence'),
+                'top_3': result.get('top_3'),
+                'probabilities': result['probabilities'],
+                'latency_ms': result.get('latency_ms')
             })
         except Exception as e:
             return jsonify({'error': 'Prediction failed', 'details': str(e)}), 500
 
     # POST Method
+    max_len = app.config.get('MAX_CONTENT_LENGTH')
+    if max_len and request.content_length and request.content_length > max_len:
+        return request_entity_too_large(None)
+
     if recognizer.model is None:
         return jsonify({'error': 'Model not loaded. Service unavailable.'}), 503
 
@@ -133,7 +140,10 @@ def predict():
         result = recognizer.predict(img)
         return jsonify({
             'predicted': result['predicted'],
-            'probabilities': result['probabilities']
+            'confidence': result.get('confidence'),
+            'top_3': result.get('top_3'),
+            'probabilities': result['probabilities'],
+            'latency_ms': result.get('latency_ms')
         })
     except Exception as e:
         # In a real app, log the exception traceback here
